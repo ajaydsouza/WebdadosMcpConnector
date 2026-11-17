@@ -1,0 +1,15 @@
+/* Webdados MCP Connector: the sparkle from the module icon, for FreeScout's glyphicon menus.
+   A mask, so it takes the text colour of the menu item like the other icons. */
+.glyphicon-wmcp-sparkle:before {
+    content: "";
+    display: inline-block;
+    /* A sparkle is a thin shape: drawn 20% larger than the other glyphicons, with negative
+       margins so it takes the same room in the line. */
+    width: 1.2em;
+    height: 1.2em;
+    margin: -0.1em;
+    vertical-align: -0.225em;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='94 64 75 75'%3E%3Cpath d='M124 74C126.812 96 132 101.188 154 104C132 106.812 126.812 112 124 134C121.188 112 116 106.812 94 104C116 101.188 121.188 96 124 74ZM158 69C159.031 77 161 78.969 169 80C161 81.031 159.031 83 158 91C156.969 83 155 81.031 147 80C155 78.969 156.969 77 158 69Z'/%3E%3C/svg%3E") no-repeat center / contain;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='94 64 75 75'%3E%3Cpath d='M124 74C126.812 96 132 101.188 154 104C132 106.812 126.812 112 124 134C121.188 112 116 106.812 94 104C116 101.188 121.188 96 124 74ZM158 69C159.031 77 161 78.969 169 80C161 81.031 159.031 83 158 91C156.969 83 155 81.031 147 80C155 78.969 156.969 77 158 69Z'/%3E%3C/svg%3E") no-repeat center / contain;
+}

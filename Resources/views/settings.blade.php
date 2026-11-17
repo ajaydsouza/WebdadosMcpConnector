@@ -1,0 +1,71 @@
+@php
+    $prefix = \Modules\WebdadosMcpConnector\Support\Settings::OPTION_PREFIX;
+    $overview = \Modules\WebdadosMcpConnector\Support\SettingsHooks::overview();
+@endphp
+<form class="form-horizontal margin-top margin-bottom" method="POST" action="">
+    {{ csrf_field() }}
+
+    <div class="form-group">
+        <label class="col-sm-2 control-label">{{ __('Connector URL') }}</label>
+        <div class="col-sm-6">
+            <input type="text" class="form-control input-sized-lg" value="{{ $overview['endpoint'] }}" readonly onclick="this.select()">
+            <p class="form-help">
+                {{ __('Each person adds this URL as a custom connector in their AI assistant (Claude, ChatGPT, Cursor or any other app that supports MCP connectors) and signs in with their own FreeScout login. The assistant then sees and changes only what that person can in FreeScout.') }}
+                {{ __('Connected people: :users. Personal tokens in use: :tokens.', ['users' => $overview['connected_users'], 'tokens' => $overview['personal_tokens']]) }}
+            </p>
+            @if ($overview['discovery_static'])
+                <p class="form-help">
+                    @if ($overview['discovery_ok'])
+                        {{ __('The sign-in settings are served from the .well-known folder, because FreeScout\'s .htaccess keeps that folder away from the application.') }}
+                    @else
+                        <span class="text-danger">{{ __('The sign-in settings could not be written to the .well-known folder. Check that the web server user can write to it.') }}</span>
+                    @endif
+                </p>
+            @endif
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="mcp_enabled" class="col-sm-2 control-label">{{ __('Enabled') }}</label>
+        <div class="col-sm-6">
+            <div class="controls">
+                <div class="onoffswitch-wrap">
+                    <div class="onoffswitch">
+                        <input type="checkbox" name="settings[{{ $prefix }}enabled]" value="1" id="mcp_enabled" class="onoffswitch-checkbox" @if ($settings[$prefix.'enabled']) checked @endif>
+                        <label class="onoffswitch-label" for="mcp_enabled"></label>
+                    </div>
+                </div>
+            </div>
+            <p class="form-help">{{ __('When off, the connector answers nothing and nobody can connect.') }}</p>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="mcp_writes" class="col-sm-2 control-label">{{ __('Allow changes and sending') }}</label>
+        <div class="col-sm-6">
+            <div class="controls">
+                <div class="onoffswitch-wrap">
+                    <div class="onoffswitch">
+                        <input type="checkbox" name="settings[{{ $prefix }}writes_enabled]" value="1" id="mcp_writes" class="onoffswitch-checkbox" @if ($settings[$prefix.'writes_enabled']) checked @endif>
+                        <label class="onoffswitch-label" for="mcp_writes"></label>
+                    </div>
+                </div>
+            </div>
+            <p class="form-help">{{ __('Lets assistants add notes, save reply drafts, change the status and assignee of conversations, and send replies to customers. When connecting, each person chooses whether their assistant may make changes, and separately whether it may send. Each email is sent only when the person tells the assistant to send it. Every change is recorded.') }}</p>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="mcp_origins" class="col-sm-2 control-label">{{ __('Allowed web apps') }}</label>
+        <div class="col-sm-6">
+            <textarea id="mcp_origins" name="settings[{{ $prefix }}allowed_origins]" class="form-control input-sized-lg" rows="3">{{ $settings[$prefix.'allowed_origins'] }}</textarea>
+            <p class="form-help">{{ __('Web addresses allowed to call the connector from a browser, one per line. Desktop apps, and assistants that connect from their own servers, do not need to be listed.') }}</p>
+        </div>
+    </div>
+
+    <div class="form-group margin-top">
+        <div class="col-sm-6 col-sm-offset-2">
+            <button type="submit" class="btn btn-primary">{{ __('Save') }}</button>
+        </div>
+    </div>
+</form>

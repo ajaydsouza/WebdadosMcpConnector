@@ -1,0 +1,19 @@
+{
+    "name": "MCP Test Hooks",
+    "alias": "mcptesthooks",
+    "description": "Sandbox only: exercises the Webdados MCP Connector hooks, driven by options.",
+    "version": "0.0.1",
+    "detailsUrl": "",
+    "author": "Webdados",
+    "authorUrl": "https://www.webdados.pt",
+    "img": "",
+    "requiredAppVersion": "1.8.251",
+    "license": "AGPL-3.0",
+    "keywords": [],
+    "active": 0,
+    "order": 0,
+    "providers": ["Modules\\McpTestHooks\\Providers\\McpTestHooksServiceProvider"],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

@@ -1,0 +1,9 @@
+<?php
+
+/*
+| Loads the module's routes when the module starts.
+*/
+
+if (!app()->routesAreCached()) {
+    require __DIR__.'/Http/routes.php';
+}

@@ -1,0 +1,90 @@
+# Webdados MCP Connector for FreeScout
+
+FreeScout module that turns your help desk into an MCP server, so AI assistants (Claude, ChatGPT, Cursor or any other app that supports MCP connectors) can work your mailboxes. Each person connects as their own FreeScout user and keeps their own permissions: the assistant sees and changes only what that user can see and change in FreeScout.
+
+No paid API module, no extra server, nothing to install on anyone's computer.
+
+## What the assistant can do
+
+**Read** (always available):
+
+- `whoami`: the FreeScout user it acts as, and what the connection may do.
+- `list_mailboxes`: mailboxes, folders and the same counts as the sidebar.
+- `search_conversations`: FreeScout's own search, with filters for mailbox, status, assignee, customer, dates and attachments.
+- `get_conversation`: one conversation with its messages, notes and history.
+- `get_customer`: a customer and their latest conversations.
+- `list_users`: the agents who can be assigned in a mailbox.
+- With the WooCommerce module: `get_customer_orders`, the customer's recent orders, as in the sidebar.
+- With the Saved Replies module: `list_saved_replies` and `get_saved_reply`, and the mailbox's default template in `get_conversation`.
+
+**Write** (when an administrator allows changes and sending, and the user allows changes when connecting):
+
+- `change_status` and `assign`: one or more conversations at a time.
+- `add_note`: internal notes, never emailed.
+- `save_draft` and `discard_draft`: reply drafts, never sent; a person reviews and sends them in FreeScout.
+
+**Send** (when an administrator allows changes and sending, the person allows sending when connecting, and the assistant is told to send each email):
+
+- `send_reply`: email a reply to the conversation's customer, with its CC and BCC.
+- `send_draft`: send one of your saved drafts exactly as it is, including edits made in FreeScout.
+- With the Send Later module (1.0.26 or newer): `send_at` on both to schedule, `cancel_scheduled_reply` and `send_scheduled_now`. When a conversation already has a scheduled reply, the assistant is warned and has to ask you first, because Send Later sends every scheduled reply in a conversation as soon as any reply goes out.
+
+Replies get the status and assignee the reply editor would give them, from the mailbox's settings. The same text sent twice within ten minutes is refused.
+
+Every write goes through FreeScout's own code, so it behaves as if the user had clicked in FreeScout, and is recorded in the module's audit log.
+
+## Requirements
+
+- FreeScout 1.8.251 or newer.
+- A public HTTPS address for FreeScout, for assistants that connect from their own servers (Claude and ChatGPT do).
+
+## Installation
+
+1. Download the latest release and extract it into FreeScout's `Modules` folder, in a folder named `WebdadosMcpConnector`.
+2. In FreeScout, go to Manage > Modules and activate "Webdados MCP Connector".
+
+## Connecting an AI assistant
+
+It follows the MCP standard for connectors with sign-in (OAuth), so it works with assistants that support it, such as Claude, ChatGPT or Cursor. It has been tested with Claude (claude.ai, the Claude apps and Claude Code). Add a custom connector (or MCP server) with the URL `https://<your FreeScout address>/mcp-connector` and choose to sign in. FreeScout's login opens, then a page that asks what to allow. Each person connects with their own FreeScout login.
+
+After an update that adds tools, start a new chat (or disconnect and reconnect the connector) so the assistant sees them: an open chat may keep the list it had.
+
+If FreeScout is installed with its app folder as the web root, the module writes the OAuth discovery documents into the app's `.well-known` folder on the first connection, because FreeScout's own `.htaccess` keeps that folder away from the application.
+
+## Settings
+
+**Manage > Settings > MCP Connector** (administrators): the connector's URL, how many people are connected, and the switches:
+
+- **Enabled**: when off, the connector answers nothing.
+- **Allow changes and sending**: lets assistants add notes, save reply drafts, change status and assignee, and send replies to customers. When connecting, each person chooses whether their assistant may make changes, and separately whether it may send: someone who wants "the assistant drafts, I send" simply does not allow sending. Each email is sent only when the person tells the assistant to send it.
+- **Allowed web apps**: browser addresses allowed to call the connector. Desktop apps, and assistants that connect from their own servers, do not need to be listed.
+
+**Profile > MCP Connector** (each user): how to connect, the apps you connected (with Disconnect), and personal tokens for tools that cannot sign in and send a fixed header instead. A token is shown once, when created. Administrators can see and disconnect anyone's apps and tokens, but cannot create tokens for others.
+
+The same settings are available from the command line: `php artisan webdadosmcpconnector:settings`, and `php artisan webdadosmcpconnector:create-token <email>`.
+
+## For module developers
+
+Other modules can add tools and take part in the connector's decisions through these hooks. If the connector is not installed they never fire, so no check is needed.
+
+- **`webdadosmcpconnector.tools`** (filter): add tools. Return the list with your class names, or instances, of `Modules\WebdadosMcpConnector\Mcp\Tool` (read) or `Mcp\WriteTool` (write) subclasses.
+- **`webdadosmcpconnector.mailbox_ids`** (filter, `int[] $mailbox_ids`, `App\User $user`): the mailboxes the user can reach through the connector. A module may only remove ids; anything added is ignored. Used by every tool, search included.
+- **`webdadosmcpconnector.write_allowed`** (filter, `$allowed`, `string $operation`, `App\Mailbox $mailbox`, `?App\Conversation $conversation`, `App\User $user`, `bool $sends_email`, `array $args`): runs before every write. Return `true` to allow, a string to refuse with that message (the assistant sees it), or `false` to refuse with a generic message. Operations: `add_note`, `save_draft`, `discard_draft`, `change_status`, `assign`, `send_reply`, `send_draft`, `send_scheduled_now`, `cancel_scheduled_reply`. Write tools added by other modules pass their own name.
+
+- **`webdadosmcpconnector.present.mailbox`**, **`.present.conversation`** and **`.present.thread`** (filters, `array $data`, the `App\Mailbox` / `App\Conversation` / `App\Thread`, `App\User $viewer`): add fields to what the tools return. A module can add keys but cannot change or remove the connector's own; a callback that throws is logged and ignored. The thread filter only runs for threads the viewer may see.
+
+- **`webdadosmcpconnector.get_conversation`** (filter, same arguments as `.present.conversation`): like `.present.conversation`, but only for `get_conversation`, for additions too costly to compute for every search result.
+
+```php
+\Eventy::addFilter('webdadosmcpconnector.present.mailbox', function ($data, $mailbox, $viewer) {
+    $data['sending_enabled'] = my_module_sending_enabled($mailbox);
+
+    return $data;
+}, 10, 3);
+```
+
+The connector also follows FreeScout's own `conversation.reply_button.enabled` and `conversation.note_button.enabled` filters: when a module hides the Reply button, the assistant cannot save reply drafts there either; when it hides the Note button, it cannot add notes.
+
+## License
+
+AGPL-3.0, like FreeScout.

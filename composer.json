@@ -1,0 +1,24 @@
+{
+    "name": "webdados/webdadosmcpconnector",
+    "description": "FreeScout module: MCP server for AI assistants",
+    "license": "AGPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Webdados - Marco Almeida",
+            "email": "marcoalmeida@webdados.pt"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\WebdadosMcpConnector\\Providers\\WebdadosMcpConnectorServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\WebdadosMcpConnector\\": ""
+        }
+    }
+}
