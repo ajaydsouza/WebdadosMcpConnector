@@ -8,7 +8,7 @@ class OAuthClient extends Model
 {
     protected $table = 'webdadosmcpconnector_oauth_clients';
 
-    protected $dates = ['last_used_at'];
+    protected $dates = ['last_used_at', 'metadata_expires_at'];
 
     protected $hidden = ['secret_hash'];
 
@@ -76,5 +76,16 @@ class OAuthClient extends Model
         return array_values(array_unique(array_filter(array_map(function ($uri) {
             return parse_url($uri, PHP_URL_HOST);
         }, $this->getRedirectUris()))));
+    }
+
+    /**
+     * For an app identified by its metadata document (CIMD), the host that published it. The
+     * name inside the document is the app's own claim; this host is not.
+     *
+     * @return string|null
+     */
+    public function documentHost()
+    {
+        return \Modules\WebdadosMcpConnector\OAuth\ClientMetadata::isUrl($this->client_id) ? parse_url($this->client_id, PHP_URL_HOST) : null;
     }
 }

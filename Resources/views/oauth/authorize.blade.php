@@ -13,6 +13,9 @@
                     <p>{{ __(':app wants to use FreeScout as you, :name (:email). It will see only what you can see, with your permissions.', ['app' => $client->name, 'name' => $user->getFullName(), 'email' => $user->email]) }}</p>
 
                     <div class="alert alert-info">
+                        @if ($client->documentHost())
+                            {{ __('App published by:') }} <strong>{{ $client->documentHost() }}</strong><br>
+                        @endif
                         {{ __('After you allow it, access is sent to:') }}
                         <strong>{{ implode(', ', $client->redirectHosts()) }}</strong><br>
                         <small>{{ __('If you do not recognise this address, cancel.') }}</small>

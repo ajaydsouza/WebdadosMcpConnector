@@ -93,6 +93,7 @@ class OAuthServer
             'token_endpoint_auth_methods_supported' => ['none', 'client_secret_post', 'client_secret_basic'],
             'revocation_endpoint_auth_methods_supported' => ['none', 'client_secret_post', 'client_secret_basic'],
             'authorization_response_iss_parameter_supported' => true,
+            'client_id_metadata_document_supported' => true,
         ];
     }
 
@@ -182,7 +183,9 @@ class OAuthServer
      */
     public static function validateAuthorizationRequest(array $params)
     {
-        $client = OAuthClient::where('client_id', (string) ($params['client_id'] ?? ''))->first();
+        $client_id = (string) ($params['client_id'] ?? '');
+        // An https client_id is the app's metadata document (CIMD): fetched here, at sign-in.
+        $client = ClientMetadata::isUrl($client_id) ? ClientMetadata::resolve($client_id) : OAuthClient::where('client_id', $client_id)->first();
         if (!$client) {
             throw new OAuthError('invalid_client', 'This app is not registered with this FreeScout. Remove the connector from your app and add it again.', 400, false);
         }

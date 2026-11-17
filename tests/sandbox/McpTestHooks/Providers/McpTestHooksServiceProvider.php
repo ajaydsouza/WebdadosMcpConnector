@@ -11,6 +11,7 @@ use Illuminate\Support\ServiceProvider;
  *   mcptesthooks.no_reply_mailbox  conversation.reply_button.enabled false
  *   mcptesthooks.no_note_mailbox   conversation.note_button.enabled false
  *   mcptesthooks.rate_limits       JSON merged into webdadosmcpconnector.rate_limits, e.g. {"read":[3,60]}
+ *   mcptesthooks.cimd              JSON {url: document body}: served instead of fetching that client_id
  *   mcptesthooks.present           1: add "test_hook" and try to overwrite "status"/"name"/"kind";
  *                                  2: throw from the present filters
  */
@@ -38,6 +39,13 @@ class McpTestHooksServiceProvider extends ServiceProvider
 
             return is_array($override) ? array_merge($limits, $override) : $limits;
         }, 20, 1);
+
+        \Eventy::addFilter('webdadosmcpconnector.client_metadata_fetch', function ($result, $url) {
+            $documents = \Option::get('mcptesthooks.cimd');
+            $documents = is_string($documents) ? json_decode($documents, true) : $documents;
+
+            return is_array($documents) && isset($documents[$url]) ? [$documents[$url], 'max-age=600'] : $result;
+        }, 20, 2);
 
         foreach (['mailbox', 'conversation', 'thread'] as $what) {
             \Eventy::addFilter('webdadosmcpconnector.present.'.$what, array($this, 'presentFilter'), 20, 3);

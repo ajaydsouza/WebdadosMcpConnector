@@ -13,6 +13,7 @@ First version.
 * Limits per connection, so a runaway assistant or a leaked token can only do so much: 120 reads and 30 changes a minute, and 20 emails an hour. Reaching a limit is recorded in Manage > Logs
 * Expired sign-ins and app registrations unused for 90 days are removed daily
 * Text written by customers is marked as untrusted, so the assistant does not follow instructions found in emails
+* Apps can connect with a Client ID Metadata Document, as Claude does, with no registration step, or with dynamic registration. The sign-in page shows which site published the app
 * Settings page under Manage > Settings > MCP Connector, to turn the connector and changes on or off
 * MCP Connector page in each user's profile: how to connect, the apps they connected with a button to disconnect each one, and personal tokens for tools that cannot sign in, shown once when created. Administrators can disconnect anyone's apps
 * Works with Better Mailbox Archive: hidden and archived mailboxes, and the sending switch, are respected

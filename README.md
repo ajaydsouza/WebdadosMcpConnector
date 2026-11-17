@@ -48,6 +48,10 @@ Every write goes through FreeScout's own code, so it behaves as if the user had 
 
 It follows the MCP standard for connectors with sign-in (OAuth), so it works with assistants that support it, such as Claude, ChatGPT or Cursor. It has been tested with Claude (claude.ai, the Claude apps and Claude Code). Add a custom connector (or MCP server) with the URL `https://<your FreeScout address>/mcp-connector` and choose to sign in. FreeScout's login opens, then a page that asks what to allow. Each person connects with their own FreeScout login.
 
+Apps can identify themselves in either of the two ways MCP allows: with a Client ID Metadata Document (the app's ID is the address of a small JSON file it publishes, as Claude does, so nothing needs registering), or with dynamic client registration. For an app that uses a metadata document, the consent page also shows the site that published it. The document is fetched at sign-in only from public https addresses, without following redirects, up to 5 KB, and kept for as long as its cache headers allow (between one minute and one day).
+
+Each tool asks for the person's approval in the assistant until they change that tool's permission in the assistant's connector settings: the module marks read tools as read-only, but the choice is the assistant's.
+
 After an update that adds tools, start a new chat (or disconnect and reconnect the connector) so the assistant sees them: an open chat may keep the list it had.
 
 If FreeScout is installed with its app folder as the web root, the module writes the OAuth discovery documents into the app's `.well-known` folder on the first connection, because FreeScout's own `.htaccess` keeps that folder away from the application.
@@ -76,6 +80,7 @@ Other modules can add tools and take part in the connector's decisions through t
 
 - **`webdadosmcpconnector.get_conversation`** (filter, same arguments as `.present.conversation`): like `.present.conversation`, but only for `get_conversation`, for additions too costly to compute for every search result.
 - **`webdadosmcpconnector.rate_limits`** (filter, `array $limits`): calls allowed per connection, as `scope => [calls, seconds]` for `read`, `write` and `send`. Remove a scope to turn its limit off.
+- **`webdadosmcpconnector.client_metadata_fetch`** (filter, `null`, `string $url`): return `[string $body, string $cache_control]` to supply an app's metadata document instead of fetching it (tests, or a site that cannot reach the internet). The document is still validated.
 
 ```php
 \Eventy::addFilter('webdadosmcpconnector.present.mailbox', function ($data, $mailbox, $viewer) {
