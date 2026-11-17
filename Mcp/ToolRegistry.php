@@ -18,6 +18,7 @@ class ToolRegistry
             \Modules\WebdadosMcpConnector\Tools\SearchConversations::class,
             \Modules\WebdadosMcpConnector\Tools\GetConversation::class,
             \Modules\WebdadosMcpConnector\Tools\GetCustomer::class,
+            \Modules\WebdadosMcpConnector\Tools\GetAttachment::class,
             \Modules\WebdadosMcpConnector\Tools\ListUsers::class,
             \Modules\WebdadosMcpConnector\Tools\ChangeStatus::class,
             \Modules\WebdadosMcpConnector\Tools\Assign::class,

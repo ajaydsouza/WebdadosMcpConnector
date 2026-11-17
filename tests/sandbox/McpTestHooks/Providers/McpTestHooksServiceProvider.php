@@ -10,6 +10,7 @@ use Illuminate\Support\ServiceProvider;
  *   mcptesthooks.refuse_mailbox    writes refused by webdadosmcpconnector.write_allowed
  *   mcptesthooks.no_reply_mailbox  conversation.reply_button.enabled false
  *   mcptesthooks.no_note_mailbox   conversation.note_button.enabled false
+ *   mcptesthooks.rate_limits       JSON merged into webdadosmcpconnector.rate_limits, e.g. {"read":[3,60]}
  *   mcptesthooks.present           1: add "test_hook" and try to overwrite "status"/"name"/"kind";
  *                                  2: throw from the present filters
  */
@@ -30,6 +31,13 @@ class McpTestHooksServiceProvider extends ServiceProvider
 
             return $allowed;
         }, 20, 3);
+
+        \Eventy::addFilter('webdadosmcpconnector.rate_limits', function ($limits) {
+            $override = \Option::get('mcptesthooks.rate_limits');
+            $override = is_string($override) ? json_decode($override, true) : $override;
+
+            return is_array($override) ? array_merge($limits, $override) : $limits;
+        }, 20, 1);
 
         foreach (['mailbox', 'conversation', 'thread'] as $what) {
             \Eventy::addFilter('webdadosmcpconnector.present.'.$what, array($this, 'presentFilter'), 20, 3);

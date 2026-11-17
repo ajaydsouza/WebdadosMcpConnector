@@ -7,6 +7,12 @@ use Modules\WebdadosMcpConnector\Auth\Tokens;
 abstract class Tool
 {
     /**
+     * Key in a tool's result for extra MCP content blocks (an image, for example). The server sends
+     * them after the JSON text and leaves them out of structuredContent.
+     */
+    const CONTENT_KEY = '_mcp_content';
+
+    /**
      * Tool name, as the model calls it.
      *
      * @return string

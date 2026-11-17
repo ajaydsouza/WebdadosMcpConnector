@@ -2,6 +2,8 @@
 
 namespace Modules\WebdadosMcpConnector\Mcp;
 
+use Modules\WebdadosMcpConnector\Support\RateLimit;
+
 /**
  * Stateless MCP server over JSON-RPC 2.0: initialize, ping, tools/list, tools/call.
  *
@@ -180,16 +182,27 @@ class Server
             return self::result($id, self::toolError($error));
         }
 
+        $wait = RateLimit::hit($this->context, $tool->scope());
+        if ($wait !== null) {
+            return self::result($id, self::toolError(RateLimit::message($tool->scope(), $wait)));
+        }
+
         try {
             $structured = $tool->handle($this->context, $args);
         } catch (ToolError $e) {
             return self::result($id, self::toolError($e->getMessage()));
         }
 
+        $extra = [];
+        if (isset($structured[Tool::CONTENT_KEY])) {
+            $extra = (array) $structured[Tool::CONTENT_KEY];
+            unset($structured[Tool::CONTENT_KEY]);
+        }
+
         return self::result($id, [
-            'content'           => [
+            'content'           => array_merge([
                 ['type' => 'text', 'text' => json_encode($structured, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)],
-            ],
+            ], $extra),
             'structuredContent' => $structured,
             'isError'           => false,
         ]);

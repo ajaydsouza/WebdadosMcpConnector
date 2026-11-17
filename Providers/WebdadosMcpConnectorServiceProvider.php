@@ -20,11 +20,18 @@ class WebdadosMcpConnectorServiceProvider extends ServiceProvider
         \Modules\WebdadosMcpConnector\Integrations\WooCommerce::register();
         \Modules\WebdadosMcpConnector\Integrations\SavedReplies::register();
 
+        \Eventy::addFilter('schedule', function ($schedule) {
+            $schedule->command('webdadosmcpconnector:cleanup')->dailyAt('04:23');
+
+            return $schedule;
+        });
+
         if ($this->app->runningInConsole()) {
             $this->commands([
                 \Modules\WebdadosMcpConnector\Console\Commands\CreateToken::class,
                 \Modules\WebdadosMcpConnector\Console\Commands\DiscoveryFiles::class,
                 \Modules\WebdadosMcpConnector\Console\Commands\SettingsCommand::class,
+                \Modules\WebdadosMcpConnector\Console\Commands\Cleanup::class,
             ]);
         }
     }

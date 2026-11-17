@@ -13,6 +13,7 @@ No paid API module, no extra server, nothing to install on anyone's computer.
 - `search_conversations`: FreeScout's own search, with filters for mailbox, status, assignee, customer, dates and attachments.
 - `get_conversation`: one conversation with its messages, notes and history.
 - `get_customer`: a customer and their latest conversations.
+- `get_attachment`: one attachment. Images (up to 5 MB) come back as an image, text files (up to 200 KB) as text, any other file as its name, type and size.
 - `list_users`: the agents who can be assigned in a mailbox.
 - With the WooCommerce module: `get_customer_orders`, the customer's recent orders, as in the sidebar.
 - With the Saved Replies module: `list_saved_replies` and `get_saved_reply`, and the mailbox's default template in `get_conversation`.
@@ -74,6 +75,7 @@ Other modules can add tools and take part in the connector's decisions through t
 - **`webdadosmcpconnector.present.mailbox`**, **`.present.conversation`** and **`.present.thread`** (filters, `array $data`, the `App\Mailbox` / `App\Conversation` / `App\Thread`, `App\User $viewer`): add fields to what the tools return. A module can add keys but cannot change or remove the connector's own; a callback that throws is logged and ignored. The thread filter only runs for threads the viewer may see.
 
 - **`webdadosmcpconnector.get_conversation`** (filter, same arguments as `.present.conversation`): like `.present.conversation`, but only for `get_conversation`, for additions too costly to compute for every search result.
+- **`webdadosmcpconnector.rate_limits`** (filter, `array $limits`): calls allowed per connection, as `scope => [calls, seconds]` for `read`, `write` and `send`. Remove a scope to turn its limit off.
 
 ```php
 \Eventy::addFilter('webdadosmcpconnector.present.mailbox', function ($data, $mailbox, $viewer) {
@@ -84,6 +86,16 @@ Other modules can add tools and take part in the connector's decisions through t
 ```
 
 The connector also follows FreeScout's own `conversation.reply_button.enabled` and `conversation.note_button.enabled` filters: when a module hides the Reply button, the assistant cannot save reply drafts there either; when it hides the Note button, it cannot add notes.
+
+## Limits and cleanup
+
+- Per connection (one sign-in, or one personal token): 120 reads and 30 changes a minute, 20 emails sent an hour. Over a limit, the assistant is told how long to wait, and the first refusal in each window is written to Manage > Logs ("Mcp Connector"). Modules can change the numbers with the `webdadosmcpconnector.rate_limits` filter.
+- Every day at 04:23, through FreeScout's scheduler, `webdadosmcpconnector:cleanup` removes expired sign-in codes and refresh tokens, app access tokens expired for a week (keeping the newest of each sign-in), and app registrations with no connection left that have not been used for 90 days. Personal tokens and the audit log are kept.
+
+## Tests
+
+- `tests/php-compat.sh`: checks the code against PHP 7.1, the oldest version FreeScout supports, with PHPCompatibility, and lints every file on each PHP binary given in `PHP_BINARIES` (by default the `php` in the path). Run it before every release.
+- `tests/sandbox/`: end-to-end tests against a FreeScout test install. See its README.
 
 ## License
 
