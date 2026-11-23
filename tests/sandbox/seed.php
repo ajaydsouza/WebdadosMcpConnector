@@ -93,27 +93,13 @@ function conversation($mailbox, $customer, $subject, $threads, $extra = [])
         'imported'    => true,
     ], $extra);
 
-    // Dates are set after creation: createExtended() calls a utcStringToServerDate() method that
-    // does not exist in core (1.8.251) when an imported thread has created_at.
-    $dates = [];
+    // Imported threads keep their created_at (UTC), which needs FreeScout 1.8.252 (#5822).
     foreach ($threads as $i => $thread) {
-        $dates[] = $thread['created_at'] ?? null;
-        unset($thread['created_at']);
         $threads[$i] = array_merge(['imported' => true, 'source_type' => Thread::SOURCE_TYPE_EMAIL], $thread);
     }
 
     $result = Conversation::create($data, $threads, $customer);
     $conversation = $result['conversation'];
-
-    // Threads were created oldest first, so match them with the reversed dates.
-    $dates = array_reverse($dates);
-    foreach ($conversation->threads()->orderBy('id')->get() as $i => $thread) {
-        if (!empty($dates[$i])) {
-            $thread->created_at = $dates[$i];
-            $thread->updated_at = $dates[$i];
-            $thread->save();
-        }
-    }
     $first = $conversation->threads()->orderBy('id')->first();
     $last = $conversation->threads()->where('type', '!=', Thread::TYPE_NOTE)->orderBy('id', 'desc')->first();
 
