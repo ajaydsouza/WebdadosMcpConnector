@@ -1,6 +1,6 @@
 # Changelog
 
-## TBA
+## 0.2 - 2026-11-23
 
 * The assistant can delete conversations, for example to clear spam out of a mailbox, when you confirm which ones. They go to the mailbox's Deleted folder, as with FreeScout's Delete, and can be restored from there. Only people allowed to delete conversations in FreeScout can do it
 
