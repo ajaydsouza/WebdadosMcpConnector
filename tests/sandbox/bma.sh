@@ -28,6 +28,7 @@ bma hidden_from_admins $SALES 0
 
 echo "3. archived is read only"
 r=$($T adminw change_status "{\"ids\":[$CS],\"status\":\"closed\"}"); echo "$r" | grep -q "archived and read only" && ok "change_status refused" || fail "$r"
+r=$($T adminw delete_conversation "{\"ids\":[$CS],\"confirm_delete\":true}"); echo "$r" | grep -q "archived and read only" && [ "$(q "select state from conversations where id=$CS")" = 2 ] && ok "delete_conversation refused" || fail "$r"
 r=$($T adminw assign "{\"ids\":[$CS],\"assignee\":\"me\"}"); echo "$r" | grep -q "archived and read only" && ok "assign refused" || fail "$r"
 r=$($T adminw add_note "{\"id\":$CS,\"text\":\"x\"}"); echo "$r" | grep -qE "not available|archived" && ok "add_note refused" || fail "$r"
 r=$($T adminw save_draft "{\"id\":$CS,\"text\":\"x\"}"); echo "$r" | grep -qE "not available|archived" && ok "save_draft refused" || fail "$r"

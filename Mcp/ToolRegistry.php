@@ -22,6 +22,7 @@ class ToolRegistry
             \Modules\WebdadosMcpConnector\Tools\ListUsers::class,
             \Modules\WebdadosMcpConnector\Tools\ChangeStatus::class,
             \Modules\WebdadosMcpConnector\Tools\Assign::class,
+            \Modules\WebdadosMcpConnector\Tools\DeleteConversation::class,
             \Modules\WebdadosMcpConnector\Tools\AddNote::class,
             \Modules\WebdadosMcpConnector\Tools\SaveDraft::class,
             \Modules\WebdadosMcpConnector\Tools\DiscardDraft::class,

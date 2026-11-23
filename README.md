@@ -23,6 +23,7 @@ No paid API module, no extra server, nothing to install on anyone's computer.
 **Write** (when an administrator allows changes and sending, and the user allows changes when connecting):
 
 - `change_status` and `assign`: one or more conversations at a time.
+- `delete_conversation`: moves one or more conversations to the mailbox's Deleted folder, as FreeScout's Delete does, so they can be restored there. Needs FreeScout's permission to delete conversations, and `confirm_delete: true` on every call. Deleting forever is not offered.
 - `add_note`: internal notes, never emailed.
 - `save_draft` and `discard_draft`: reply drafts, never sent; a person reviews and sends them in FreeScout.
 
@@ -85,7 +86,7 @@ Other modules can add tools and take part in the connector's decisions through t
 
 - **`webdadosmcpconnector.tools`** (filter): add tools. Return the list with your class names, or instances, of `Modules\WebdadosMcpConnector\Mcp\Tool` (read) or `Mcp\WriteTool` (write) subclasses.
 - **`webdadosmcpconnector.mailbox_ids`** (filter, `int[] $mailbox_ids`, `App\User $user`): the mailboxes the user can reach through the connector. A module may only remove ids; anything added is ignored. Used by every tool, search included.
-- **`webdadosmcpconnector.write_allowed`** (filter, `$allowed`, `string $operation`, `App\Mailbox $mailbox`, `?App\Conversation $conversation`, `App\User $user`, `bool $sends_email`, `array $args`): runs before every write. Return `true` to allow, a string to refuse with that message (the assistant sees it), or `false` to refuse with a generic message. Operations: `add_note`, `save_draft`, `discard_draft`, `change_status`, `assign`, `send_reply`, `send_draft`, `send_scheduled_now`, `cancel_scheduled_reply`. Write tools added by other modules pass their own name.
+- **`webdadosmcpconnector.write_allowed`** (filter, `$allowed`, `string $operation`, `App\Mailbox $mailbox`, `?App\Conversation $conversation`, `App\User $user`, `bool $sends_email`, `array $args`): runs before every write. Return `true` to allow, a string to refuse with that message (the assistant sees it), or `false` to refuse with a generic message. Operations: `add_note`, `save_draft`, `discard_draft`, `change_status`, `assign`, `delete_conversation`, `send_reply`, `send_draft`, `send_scheduled_now`, `cancel_scheduled_reply`. Write tools added by other modules pass their own name.
 - **`webdadosmcpconnector.present.mailbox`**, **`.present.conversation`** and **`.present.thread`** (filters, `array $data`, the `App\Mailbox` / `App\Conversation` / `App\Thread`, `App\User $viewer`): add fields to what the tools return. A module can add keys but cannot change or remove the connector's own; a callback that throws is logged and ignored. The thread filter only runs for threads the viewer may see.
 - **`webdadosmcpconnector.get_conversation`** (filter, same arguments as `.present.conversation`): like `.present.conversation`, but only for `get_conversation`, for additions too costly to compute for every search result.
 - **`webdadosmcpconnector.rate_limits`** (filter, `array $limits`): calls allowed per connection, as `scope => [calls, seconds]` for `read`, `write` and `send`. Remove a scope to turn its limit off.
