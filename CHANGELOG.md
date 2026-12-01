@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3 - 2026-12-01
+
+* The assistant can start a new conversation with a customer from a mailbox: save it as a draft for you to review in FreeScout, or send it when you tell it to, from the mailbox's address and with its signature
+
 ## 0.2 - 2026-11-23
 
 * The assistant can delete conversations, for example to clear spam out of a mailbox, when you confirm which ones. They go to the mailbox's Deleted folder, as with FreeScout's Delete, and can be restored from there. Only people allowed to delete conversations in FreeScout can do it
