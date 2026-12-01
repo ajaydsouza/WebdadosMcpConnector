@@ -18,7 +18,7 @@ abstract class WriteTool extends Tool
     /**
      * Operations that put email on the wire, for the "webdadosmcpconnector.write_allowed" filter.
      */
-    const SENDING_OPERATIONS = ['send_draft', 'send_reply', 'send_scheduled_now'];
+    const SENDING_OPERATIONS = ['send_draft', 'send_reply', 'send_scheduled_now', 'send_new_conversation'];
 
     /**
      * Operations that need FreeScout's Reply button, or its Note button.

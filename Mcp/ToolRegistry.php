@@ -28,6 +28,8 @@ class ToolRegistry
             \Modules\WebdadosMcpConnector\Tools\DiscardDraft::class,
             \Modules\WebdadosMcpConnector\Tools\SendReply::class,
             \Modules\WebdadosMcpConnector\Tools\SendDraft::class,
+            \Modules\WebdadosMcpConnector\Tools\SaveNewConversationDraft::class,
+            \Modules\WebdadosMcpConnector\Tools\SendNewConversation::class,
         ];
     }
 }

@@ -49,7 +49,7 @@ class SaveDraft extends WriteTool
             throw new ToolError('The draft is empty.');
         }
         if ($conversation->isDraft()) {
-            throw new ToolError('This conversation is itself an unsent draft; drafts of new conversations are not supported yet.');
+            throw new ToolError('This conversation is itself an unsent new-conversation draft: update it with save_new_conversation_draft and its id.');
         }
 
         $this->assertWriteAllowed($context, $conversation, ['draft_id' => $args['draft_id'] ?? null]);

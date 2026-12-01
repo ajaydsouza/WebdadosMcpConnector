@@ -58,7 +58,7 @@ class SendDraft extends SendReply
         }
         $conversation = Access::conversation($user, $draft->conversation_id, null);
         if ($conversation->isDraft()) {
-            throw new ToolError('This draft is a whole new conversation; send it from FreeScout.');
+            throw new ToolError('This draft is a whole new conversation: send it with send_new_conversation and the conversation id ('.$conversation->id.').');
         }
         if (trim(strip_tags((string) $draft->body)) === '') {
             throw new ToolError('The draft is empty.');

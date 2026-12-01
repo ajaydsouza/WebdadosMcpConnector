@@ -56,7 +56,7 @@ class SendReply extends SendTool
             throw new ToolError('The reply is empty.');
         }
         if ($conversation->isDraft()) {
-            throw new ToolError('This conversation is an unsent draft itself; send it from FreeScout.');
+            throw new ToolError('This conversation is an unsent new-conversation draft itself: send it with send_new_conversation and its id.');
         }
         $body = CoreAjax::textToHtml($args['text']);
 
