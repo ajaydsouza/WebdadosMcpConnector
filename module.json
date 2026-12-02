@@ -6,7 +6,7 @@
     "detailsUrl": "https://github.com/webdados/WebdadosMcpConnector",
     "author": "Webdados - Marco Almeida",
     "authorUrl": "https://www.webdados.pt",
-    "img": "/modules/webdadosmcpconnector/images/icon.png",
+    "img": "https://raw.githubusercontent.com/webdados/WebdadosMcpConnector/main/Public/images/icon.png",
     "latestVersionUrl": "https://raw.githubusercontent.com/webdados/WebdadosMcpConnector/main/module.json",
     "latestVersionZipUrl": "https://github.com/webdados/WebdadosMcpConnector/releases/latest/download/WebdadosMcpConnector.zip",
     "requiredAppVersion": "1.8.251",
